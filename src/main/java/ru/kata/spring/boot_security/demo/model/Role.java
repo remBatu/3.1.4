@@ -20,6 +20,9 @@ import org.springframework.security.core.GrantedAuthority;
 @EqualsAndHashCode
 public class Role implements GrantedAuthority {
 
+    public static final String ROLE_USER = "ROLE_USER";
+    public static final String ROLE_ADMIN = "ROLE_ADMIN";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

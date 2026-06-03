@@ -1,7 +1,7 @@
 package ru.kata.spring.boot_security.demo.service;
 
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -15,6 +15,7 @@ import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.repository.RoleRepository;
 import ru.kata.spring.boot_security.demo.repository.UserRepository;
+import ru.kata.spring.boot_security.demo.repository.UserSessionRepository;
 
 import java.util.HashSet;
 import java.util.List;
@@ -22,22 +23,13 @@ import java.util.Optional;
 import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
-    private final String defaultRoleName;
-
-    public UserServiceImpl(UserRepository userRepository,
-                           PasswordEncoder passwordEncoder,
-                           RoleRepository roleRepository,
-                           @Value("${app.default.role}") String defaultRoleName) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.roleRepository = roleRepository;
-        this.defaultRoleName = defaultRoleName;
-    }
+    private final UserSessionRepository userSessionRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -80,6 +72,9 @@ public class UserServiceImpl implements UserService {
         user.setLastName(dto.lastName());
         user.setAge(dto.age());
         user.setEmail(dto.email());
+        if (dto.password() != null){
+            user.setPassword(passwordEncoder.encode(dto.password()));
+        }
         user.setRoles(mapStringToRoles(dto.roles()));
         return userRepository.save(user);
     }
@@ -97,7 +92,7 @@ public class UserServiceImpl implements UserService {
             dbRole.ifPresent(managedRoles::add);
         }
         if (managedRoles.isEmpty()) {
-            Optional<Role> defaultRole = roleRepository.findByName(defaultRoleName);
+            Optional<Role> defaultRole = roleRepository.findByName(Role.ROLE_USER);
             defaultRole.ifPresent(managedRoles::add);
         }
         return managedRoles;

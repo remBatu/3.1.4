@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import ru.kata.spring.boot_security.demo.model.User;
+import ru.kata.spring.boot_security.demo.repository.UserSessionRepository;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -21,10 +22,12 @@ public class JwtService {
 
     private final JwtEncoder jwtEncoder;
     private final long expirationMs;
+    private final UserSessionRepository userSessionRepository;
 
-    public JwtService(JwtEncoder jwtEncoder, @Value("${app.jwt.expiration}") long expirationMs) {
+    public JwtService(JwtEncoder jwtEncoder, @Value("${app.jwt.expiration}") long expirationMs, UserSessionRepository userSessionRepository) {
         this.jwtEncoder = jwtEncoder;
         this.expirationMs = expirationMs;
+        this.userSessionRepository = userSessionRepository;
     }
 
     public String generateToken(Authentication authentication) {
@@ -52,4 +55,5 @@ public class JwtService {
                                 .from(jwsHeader, claims))
                 .getTokenValue();
     }
+
 }

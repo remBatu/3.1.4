@@ -17,32 +17,26 @@ public class AppInitializer implements CommandLineRunner {
     private final String password;
     private final UserService userService;
     private final RoleService roleService;
-    private final String defaultRoleName;
-    private final String adminRoleName;
 
     public AppInitializer(@Value("${app.defaultadmin.username}") String email,
                           @Value("${app.defaultadmin.password}") String password,
-                          @Value("${app.default.role}") String defaultRoleName,
-                          @Value("${app.admin.role}") String adminRoleName,
                           UserService userService,
                           RoleService roleService) {
         this.email = email;
         this.password = password;
-        this.defaultRoleName = defaultRoleName;
-        this.adminRoleName = adminRoleName;
         this.userService = userService;
         this.roleService = roleService;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        Role userRole = roleService.getRole(defaultRoleName);
-        Role adminRole = roleService.getRole(adminRoleName);
+        Role userRole = roleService.getRole(Role.ROLE_USER);
+        Role adminRole = roleService.getRole(Role.ROLE_ADMIN);
         if (userRole == null) {
-            roleService.addRole(new Role(defaultRoleName));
+            roleService.addRole(new Role(Role.ROLE_USER));
         }
         if (adminRole == null) {
-            roleService.addRole(new Role(adminRoleName));
+            roleService.addRole(new Role(Role.ROLE_ADMIN));
         }
         UserCreateDto firstAdmin = new UserCreateDto(
                 "admin",
@@ -50,7 +44,7 @@ public class AppInitializer implements CommandLineRunner {
                 30,
                 email,
                 password,
-                List.of(defaultRoleName, adminRoleName)
+                List.of(Role.ROLE_USER, Role.ROLE_ADMIN)
         );
         userService.addUser(firstAdmin);
         System.out.println("Администратор по умолчанию создан");

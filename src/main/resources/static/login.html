@@ -284,7 +284,18 @@
         }
     }
 
-    function goBack() {
+    async function goBack() {
+        const token = localStorage.getItem('my_jwt_token');
+        if (token) {
+            try {
+                await fetch('/api/auth/logout', {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+            } catch (error) {
+                console.error("Ошибка при удалении сессии на сервере:", error);
+            }
+        }
         localStorage.removeItem('my_jwt_token');
         window.location.href = '/';
     }
